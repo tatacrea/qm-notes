@@ -1008,8 +1008,80 @@ $$
 
 We saw the systematic component earlier!
 
+## Maximum-likelihood approach to logistic regression
+$$
+\begin{array}{rll}
+f(y_i | \pi_i) &= \pi_i^{y_i} (1 - \pi_i)^{1 - yi} \\
+L(\pi) &= \prod_{i = 1}^n f(y_i | \pi_i) \\
+&= \prod_{i = 1}^n \pi_i^{y_i} (1 - \pi_i)^{1 - yi} \\
+\ln L(\pi) &= \sum_{i=1}^n y_i \ln \pi_i + (1 - y_i) \ln(1 - \pi_i) \\
+&= \sum_{i=1}^n (y_i \ln(\frac{e^{X_i \beta}}{1 + e^{X_i \beta}}) + (1 - y_i) \ln(1 - \frac{e^{X_i \beta}}{1 + e^{X_i \beta}})) \\
+\end{array}
+$$
+
+## Hypothesis testing
+### Wald test
+The Wald test statistic is used when testing some estimate coefficient $\hat{\beta}$ against a test value $\beta^*$: $$H_0: \hat\beta = \beta^*, H_A: \hat\beta \neq \beta^*$$
+It is given as $$\mathcal{W}^2 = \frac{(\hat{\beta} - \beta^*)^2}{\text{Var}(\hat{\beta})}, \mathcal{W} \sim \chi_{\text{df} = 1}^2$$
+
+When testing true null hypotheses (i.e., $\beta^* = 0$), the Wald statistic becomes $$\mathcal{W}^2 = \frac{\hat{\beta}^2}{\text{Var}(\hat{\beta})}, \mathcal{W} \sim \mathcal{N}(0, 1)$$
+
+The Wald test is the logit/probit (and more generally, non-linear) counterpart to the $t$-test in OLS regression.
+
+### Likelihood Ratio Test (LRT)
+The *likelihood ratio test* (LRT) allows the testing of two nested models against each other, which have some common covariates (with one model being a special case of the other).
+
+The likelihood ratio is given as $$LR = -2 \ln \frac{L(\beta)^R}{L(\beta)^U} = -2(\ln L(\beta)^R - \ln L(\beta)^U), LR \sim \chi_{\text{df}=u-r}^2$$ with $\ln L(\beta)^R$ being the log-likelihood model of the restricted model and $L(\beta)^U$ being the log-likelihood model of the unrestricted model.
+
+\The test statistic $LR$ is distributed $\chi^2$, with the difference in parameters $u - r$ being the DOF. $H_0$ is the same.
+
+The LRT is the logit/probit (and more generally, non-linear) counterpart to the $F$-test in OLS regression.
+
+## Strategies to assess model fit
+### Confusion matrix
+The *confusion matrix* is a 2x2 classification table comparing theoretical results (with e.g., a cutoff point of 0.5, below which the model's expected values are assigned to 0 and vice versa) and the empirical counts. The key metric here is to calculate the percentage of correct predictions, $$PCP = \frac{n_{00} + n_{11}}{n_{00} + n_{11} + n_{01} + n_{10}}$$ The PCP should yield a better result than naïvely labelling everything according to the majority value (e.g., when 75% of the values are 0s and 25% are ones, the PCP should be substantially higher than 75%)
+
+### ROC curves
+- Plot percentage of correctly predicted “1s” and “0s”against each other depending on value of cut-point c.
+- The further the curve is shifted to the [northeast corner]{.underline}, the better the model fit.
+- This method is *not sensitive* to the exact choice of the cutoff.
+- The area under the curve is often used as a measure of fit.
+
+### Separation plots
+- Graph fitted values with different colors for each observed outcome.
+- Line indicates the predicted probabilities of the observations
+- Helpful for identifying clusters of false negatives and false positives (systematic or coding errors)
+
 # Week 12
+## Modelling event counts
+- Event counts have a lower bound (0), but from there on, the sky is the limit (no theoretical upper bound).
+- We observe the outcome (number of events at the end of the observation period), rather than the DGP
+- We assume independence of trials
+
 ## Poisson regression
+The Poisson regression only takes one parameter, lambda $\lambda = \mu_i = \text{Var}(Y_i)$, such that $$Y_i \sim \text{Poisson}(\lambda_i)$$
+
+The PMF is given as
+$$
+f_\text{Poisson} (y_i | \lambda) = \begin{cases}
+\frac{e^{-\lambda} \lambda^{y_i}}{y_i!} & \text{ for } \lambda > 0 \text{ and } y_i \in \mathbb{Z}^{0+} \\
+0 & \text{ otherwise}
+\end{cases}
+$$
+with
+$$E(Y_i) = \lambda_i = e^{Xi\beta}$$
+
+giving the likelihood and loglik functions
+$$
+\begin{array}{rl}
+L(\lambda|Y) &= \prod_{i=1}^n \frac{e^{-\lambda_i} \lambda_i^{y_i}}{y_i!} \\
+\ln L(\lambda|Y) &= \sum_{i=1}^n (-\lambda_i + y_i \ln \lambda_i - \ln y_i!) \\
+\ln L(\lambda|Y) &\propto \sum_{i=1}^n (-\lambda_i + y_i \ln \lambda_i) \\
+\ln L(\beta|Y) &\propto \sum_{i=1}^n (-e^{X_i \beta} + y_i (X_i \beta))
+\end{array}
+$$
+the last of which we maximise to get $\hat{\beta}$.
+
 ### A note on the independence assumption of the Poisson distribution
 - We note that the Poisson distribution roughly approximates the binomial distribution, allowing us to represent its mean as $np$ and its variance as $np(1 - p)$
 - We also note that in the Poisson distribution, $\lambda$ gives both mean and variance, implying $np = np(1 - p)$
